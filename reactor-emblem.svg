@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="35%" stop-color="#00f0ff" stop-opacity="0.95"/>
+      <stop offset="70%" stop-color="#2e7dff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#050b18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/>
+      <stop offset="50%" stop-color="#2e7dff"/>
+      <stop offset="100%" stop-color="#00ff88"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="#060d1f"/>
+  <circle cx="64" cy="64" r="52" fill="url(#coreGlow)"/>
+  <polygon points="64,14 107,39 107,89 64,114 21,89 21,39" fill="none" stroke="url(#ringGrad)" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#00f0ff" stroke-width="2" stroke-dasharray="10 6"/>
+  <circle cx="64" cy="64" r="18" fill="#081b36" stroke="#00ff88" stroke-width="3"/>
+  <circle cx="64" cy="64" r="8" fill="#00f0ff"/>
+  <circle cx="64" cy="14" r="4.5" fill="#00ff88"/>
+  <circle cx="107" cy="39" r="4.5" fill="#00f0ff"/>
+  <circle cx="107" cy="89" r="4.5" fill="#00f0ff"/>
+  <circle cx="64" cy="114" r="4.5" fill="#00ff88"/>
+  <circle cx="21" cy="89" r="4.5" fill="#00f0ff"/>
+  <circle cx="21" cy="39" r="4.5" fill="#00f0ff"/>
+</svg>
+

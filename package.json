@@ -1,0 +1,22 @@
+{
+  "name": "game-2d",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "python -m http.server 8080 --directory defense-grid",
+    "test:unit": "node tests/unit-test.js",
+    "test:e2e": "node tests/e2e-browser.js",
+    "test": "node tests/unit-test.js && node tests/e2e-browser.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

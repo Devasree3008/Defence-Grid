@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>G0082: DEFENSE GRID</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/reactor-emblem.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- 1. MAIN MENU -->
+  <section id="screen-menu" class="screen active">
+    <div class="menu-shell">
+      <header class="brand-header">
+        <img src="assets/images/reactor-emblem.svg" alt="Defense Grid Reactor Emblem" class="brand-emblem">
+        <div>
+          <span class="game-code">PROJECT ID: G0082</span>
+          <h1 class="game-title">DEFENSE GRID</h1>
+          <p class="game-tagline">2D Tactical Energy Network Strategy</p>
+        </div>
+      </header>
+
+      <div class="menu-stats-bar">
+        <div class="stat-box">
+          <span class="stat-label">BEST SCORE</span>
+          <span id="menu-best-score" class="stat-value">0</span>
+        </div>
+        <button id="btn-sound-menu" type="button" class="btn btn-outline">SOUND: ON</button>
+      </div>
+
+      <nav class="menu-actions" aria-label="Main Menu">
+        <button id="btn-start-game" type="button" class="btn btn-primary btn-lg">START GAME</button>
+        <button id="btn-level-select" type="button" class="btn btn-secondary">LEVEL SELECTION</button>
+        <button id="btn-instructions" type="button" class="btn btn-secondary">INSTRUCTIONS</button>
+      </nav>
+
+      <div class="how-to-play-card">
+        <h2>HOW TO PLAY</h2>
+        <ul>
+          <li><strong>Select &amp; Link:</strong> Click/tap a node (or Central Reactor <code>R0</code>), then click a compatible node to build a cyan energy conduit.</li>
+          <li><strong>Protect the Reactor:</strong> Power all defensive nodes from <code>R0</code> and complete every required shield link before time runs out.</li>
+          <li><strong>Manage Hazards:</strong> Toggle switches in Level 2 to unlock sectors, and time unstable zones + stabilizer order <code>S1 → S2 → S3</code> in Level 3.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. LEVEL SELECTION -->
+  <section id="screen-levels" class="screen">
+    <div class="panel-shell">
+      <div class="panel-header">
+        <div>
+          <span class="game-code">G0082 // SECTOR DEPLOYMENT</span>
+          <h2>LEVEL SELECTION</h2>
+        </div>
+        <button id="btn-levels-back" type="button" class="btn btn-outline">BACK TO MENU</button>
+      </div>
+      <div id="level-cards-container" class="level-grid"></div>
+    </div>
+  </section>
+
+  <!-- 3. INSTRUCTIONS -->
+  <section id="screen-instructions" class="screen">
+    <div class="panel-shell instructions-shell">
+      <div class="panel-header">
+        <div>
+          <span class="game-code">G0082 // TACTICAL MANUAL</span>
+          <h2>GAMEPLAY RULES &amp; CONTROLS</h2>
+        </div>
+        <div class="header-btns">
+          <button id="btn-instructions-back" type="button" class="btn btn-outline">BACK</button>
+          <button id="btn-instructions-start" type="button" class="btn btn-primary">DEPLOY NOW</button>
+        </div>
+      </div>
+
+      <div class="instructions-grid">
+        <article class="info-card">
+          <h3>Protected Reactor Criteria</h3>
+          <p>The Central Reactor (<code>R0</code>) is only declared <strong>PROTECTED</strong> when:</p>
+          <ul>
+            <li>Every defensive node is actively powered via a continuous path from <code>R0</code>.</li>
+            <li>All required shield conduits are built (arbitrary or decoy links alone do not win).</li>
+            <li>Level 2: All environmental switches are correctly activated.</li>
+            <li>Level 3: Stabilization nodes <code>S1 → S2 → S3</code> are activated in sequence and overload stays below <code>100%</code>.</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <h3>Visual Color Indicators</h3>
+          <ul class="legend-list">
+            <li><span class="dot dot-blue"></span><strong>Blue:</strong> Available defensive node</li>
+            <li><span class="dot dot-cyan"></span><strong>Cyan:</strong> Active powered energy connection</li>
+            <li><span class="dot dot-green"></span><strong>Green:</strong> Activated node / Protected reactor / Switch ON</li>
+            <li><span class="dot dot-yellow"></span><strong>Yellow:</strong> Selected node / Switch locked / Stable zone standby</li>
+            <li><span class="dot dot-red"></span><strong>Red:</strong> Invalid action / Danger / Active Unstable Zone</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <h3>Controls (Desktop &amp; Mobile)</h3>
+          <ul>
+            <li><strong>Select Node:</strong> Left-click or tap any node / Reactor <code>R0</code>.</li>
+            <li><strong>Connect Nodes:</strong> Click or tap a second compatible node.</li>
+            <li><strong>Disconnect:</strong> Click or tap an active conduit to disconnect (100% refund in L1; 50% salvage in L2 &amp; L3).</li>
+            <li><strong>Switches / Stabilizers:</strong> Click switches on the board or HUD pills.</li>
+            <li><strong>Pause / Restart:</strong> Press <code>Esc</code> or use HUD controls.</li>
+          </ul>
+        </article>
+
+        <article class="info-card">
+          <h3>Level Objectives &amp; Scoring</h3>
+          <ul>
+            <li><strong>Level 1 – Basic Grid:</strong> 6 nodes, 90s, generous 120⚡ energy. Connect feeds and close the perimeter ring.</li>
+            <li><strong>Level 2 – Switch Control:</strong> 8 nodes, 110s, 120⚡ budget. Enable <code>SW-A</code>, <code>SW-B</code>, <code>SW-C</code> and avoid costly 22–25⚡ bypasses.</li>
+            <li><strong>Level 3 – Overload Protocol:</strong> 10 nodes, 135s, 145⚡ budget. Wait out active red Unstable Zones (<code>+8⚡</code> &amp; <code>+12%</code> overload) and stabilize <code>S1 → S2 → S3</code>.</li>
+            <li><strong>Scoring:</strong> Earn points for links, switches, stabilizers, speed, and leftover energy. Penalties apply for invalid/duplicate attempts and wrong sequence.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. GAMEPLAY -->
+  <section id="screen-gameplay" class="screen">
+    <div class="gameplay-layout">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <div class="hud-item">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level" class="hud-value">LEVEL 1</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">TIMER</span>
+            <span id="hud-timer" class="hud-value">01:30</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">ENERGY</span>
+            <span id="hud-energy" class="hud-value">120 / 120⚡</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">NODES</span>
+            <span id="hud-nodes" class="hud-value">0 / 6</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">REACTOR</span>
+            <span id="hud-protection" class="hud-value status-yellow">VULNERABLE (0%)</span>
+          </div>
+        </div>
+        <div class="hud-controls">
+          <button id="btn-sound-hud" type="button" class="btn btn-sm btn-outline">SOUND: ON</button>
+          <button id="btn-hud-restart" type="button" class="btn btn-sm btn-secondary">RESTART</button>
+          <button id="btn-hud-pause" type="button" class="btn btn-sm btn-secondary">PAUSE</button>
+          <button id="btn-hud-menu" type="button" class="btn btn-sm btn-outline">MENU</button>
+        </div>
+      </header>
+
+      <!-- Level 2 Dynamic Switch Strip -->
+      <div id="hud-level2-bar" class="sub-hud hidden">
+        <span class="sub-hud-title">ENVIRONMENTAL SWITCHES:</span>
+        <div id="hud-switches-list" class="pill-row"></div>
+      </div>
+
+      <!-- Level 3 Dynamic Overload & Stabilization Strip -->
+      <div id="hud-level3-bar" class="sub-hud hidden">
+        <div class="overload-box">
+          <span class="sub-hud-title">OVERLOAD: <strong id="hud-overload-text">25%</strong></span>
+          <div class="meter-track">
+            <div id="hud-overload-fill" class="meter-fill safe" style="width: 25%"></div>
+          </div>
+        </div>
+        <div id="hud-zones-status" class="pill-row"></div>
+        <div class="stab-box">
+          <span class="sub-hud-title">SEQUENCE:</span>
+          <div id="hud-stabilization-list" class="pill-row"></div>
+        </div>
+      </div>
+
+      <div id="game-toast" class="game-toast type-info">Initialize the defense grid around the Central Reactor.</div>
+
+      <div class="canvas-stage">
+        <canvas id="game-canvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PAUSE SCREEN -->
+  <section id="screen-pause" class="screen overlay-screen">
+    <div class="modal-card">
+      <span class="game-code">SYSTEM PAUSED</span>
+      <h2>GAME PAUSED</h2>
+      <p>Central Reactor simulation suspended. Resume to continue protecting the grid.</p>
+      <div class="modal-actions">
+        <button id="btn-pause-resume" type="button" class="btn btn-primary">RESUME</button>
+        <button id="btn-pause-restart" type="button" class="btn btn-secondary">RESTART LEVEL</button>
+        <button id="btn-sound-pause" type="button" class="btn btn-outline">SOUND: ON</button>
+        <button id="btn-pause-levels" type="button" class="btn btn-outline">LEVEL SELECTION</button>
+        <button id="btn-pause-menu" type="button" class="btn btn-outline">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. LEVEL COMPLETION -->
+  <section id="screen-level-complete" class="screen">
+    <div class="modal-card success-card">
+      <span class="game-code">MISSION ACCOMPLISHED</span>
+      <h2 id="complete-title">LEVEL 1 COMPLETED!</h2>
+      <p id="complete-subtitle" class="modal-sub">Central Reactor Defense Network Verified</p>
+
+      <div class="results-grid">
+        <div class="result-item">
+          <span>FINAL SCORE</span>
+          <strong id="complete-score">0</strong>
+        </div>
+        <div class="result-item">
+          <span>TIME TAKEN</span>
+          <strong id="complete-time">0s</strong>
+        </div>
+        <div class="result-item">
+          <span>REMAINING ENERGY</span>
+          <strong id="complete-energy">0⚡</strong>
+        </div>
+      </div>
+
+      <div id="complete-l3-extras" class="results-grid hidden">
+        <div class="result-item">
+          <span>REACTOR STABILITY</span>
+          <strong id="complete-stability">100%</strong>
+        </div>
+        <div class="result-item">
+          <span>SUCCESSFUL CONNECTIONS</span>
+          <strong id="complete-connections">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-complete-next" type="button" class="btn btn-primary">NEXT LEVEL</button>
+        <button id="btn-complete-victory" type="button" class="btn btn-primary hidden">FINAL VICTORY REPORT</button>
+        <button id="btn-complete-replay" type="button" class="btn btn-secondary">REPLAY LEVEL</button>
+        <button id="btn-complete-menu" type="button" class="btn btn-outline">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. GAME OVER -->
+  <section id="screen-gameover" class="screen">
+    <div class="modal-card danger-card">
+      <span class="game-code">CRITICAL FAILURE</span>
+      <h2>GAME OVER</h2>
+      <p id="gameover-reason" class="modal-sub">The Central Reactor could not be protected in time.</p>
+
+      <div class="results-grid">
+        <div class="result-item">
+          <span>SCORE</span>
+          <strong id="gameover-score">0</strong>
+        </div>
+        <div class="result-item">
+          <span>TIME TAKEN</span>
+          <strong id="gameover-time">0s</strong>
+        </div>
+        <div class="result-item">
+          <span>ENERGY LEFT</span>
+          <strong id="gameover-energy">0⚡</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-gameover-retry" type="button" class="btn btn-primary">RETRY LEVEL</button>
+        <button id="btn-gameover-levels" type="button" class="btn btn-secondary">LEVEL SELECTION</button>
+        <button id="btn-gameover-menu" type="button" class="btn btn-outline">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. FINAL VICTORY -->
+  <section id="screen-victory" class="screen">
+    <div class="modal-card victory-card">
+      <canvas id="victory-canvas" width="540" height="160"></canvas>
+      <span class="game-code">G0082 // ALL SECTORS SECURED</span>
+      <h2>FINAL VICTORY!</h2>
+      <p class="modal-sub">Overload Protocol contained. Central Reactor fully protected across all three defense tiers.</p>
+
+      <div class="results-grid">
+        <div class="result-item">
+          <span>LEVEL 3 SCORE</span>
+          <strong id="victory-score">0</strong>
+        </div>
+        <div class="result-item">
+          <span>TIME TAKEN</span>
+          <strong id="victory-time">0s</strong>
+        </div>
+        <div class="result-item">
+          <span>REMAINING ENERGY</span>
+          <strong id="victory-energy">0⚡</strong>
+        </div>
+        <div class="result-item">
+          <span>REACTOR STABILITY</span>
+          <strong id="victory-stability">100%</strong>
+        </div>
+        <div class="result-item">
+          <span>CONNECTIONS BUILT</span>
+          <strong id="victory-connections">0</strong>
+        </div>
+        <div class="result-item">
+          <span>ALL-TIME BEST</span>
+          <strong id="victory-best">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-victory-replay" type="button" class="btn btn-primary">PLAY CAMPAIGN AGAIN</button>
+        <button id="btn-victory-levels" type="button" class="btn btn-secondary">LEVEL SELECTION</button>
+        <button id="btn-victory-menu" type="button" class="btn btn-outline">MAIN MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/nodes.js"></script>
+  <script defer src="js/connections.js"></script>
+  <script defer src="js/resources.js"></script>
+  <script defer src="js/scoring.js"></script>
+  <script defer src="js/timer.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="script.js"></script>
+</body>
+</html>
+
